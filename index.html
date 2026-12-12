@@ -1576,7 +1576,7 @@ html:has(.volume-flow){scroll-padding:0}
 .where-box .small-chapter b{overflow:hidden;text-overflow:ellipsis;font-weight:400}
 .where-box .small-chapter{min-width:0}
 .where-box .mini-list svg{display:none}
-.where-box .mini-list::before{content:"从解构到创造";display:none;font:600 14px/1.4 var(--serif);color:var(--text);letter-spacing:.02em}
+.where-box .mini-list::before{content:"从抽象到具象";display:none;font:600 14px/1.4 var(--serif);color:var(--text);letter-spacing:.02em}
 .solo .topline .tools{gap:12px}
 .solo.rail-open .where-box{opacity:0;pointer-events:none;transition:opacity .2s}
 .solo.rail-open #nav.tucked .where-box{opacity:1;pointer-events:auto}
@@ -3672,7 +3672,7 @@ window.bindLight=root=>{
 const source=JSON.parse(document.getElementById('source').textContent)
 const $=(s,inEl=document)=>inEl.querySelector(s), all=(s,inEl=document)=>[...inEl.querySelectorAll(s)], plain=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const num=n=>String(n).padStart(2,'0')
-const books=[{key:'mind',title:'从解构到创造',category:'思维与认知',ids:[]}]
+const books=[{...{"title":"从抽象到具象","topic":"思维","ask":"为什么看得出，却做不出？","description":"人如何从万事万物中发现规律，又如何运用规律创造新的事物。"},key:'mind',category:'思维与认知',ids:[]}]
 const pages={}
 const lines=['职业分工、资源交换','这就是一次完整的推导','我现在甚至不需要具备游戏设计经验','我们可以从一个抽象关系出发','它是从我们对灵感产生机制的假设','第三层知识，已经开始接近']
 books[0].ids=source.dialogue.map(d=>d.key)
@@ -3798,12 +3798,12 @@ input.onkeydown=e=>{if(e.key==='Enter')$('#results a')?.click()}
 ;
 function share(){
 let d=active
-pop('分享阅读文件',`<p>下载《从解构到创造》的离线阅读文件。${d?'可以让对方从正在读的这一篇打开。':''}</p><p class="dim">文件保留对话、编注、案例和图解。私人页记、阅读进度和偏好不会写入文件。</p>${d?action('export/'+d.key,icon('download')+'从《'+d.title+'》打开','','primary'):''}${action('export/home',icon('download')+'从封面打开','',d?'textbtn':'primary')}`)
+pop('分享阅读文件',`<p>下载《${plain(book.title)}》的离线阅读文件。${d?'可以让对方从正在读的这一篇打开。':''}</p><p class="dim">文件保留对话、编注、案例和图解。私人页记、阅读进度和偏好不会写入文件。</p>${d?action('export/'+d.key,icon('download')+'从《'+d.title+'》打开','','primary'):''}${action('export/home',icon('download')+'从封面打开','',d?'textbtn':'primary')}`)
 }
 function portable(k){
 let html=pristine.replace('id="start">'+JSON.stringify(startPage)+'<\/script>','id="start">'+JSON.stringify(k==='home'?'home':where(k)+'/'+((k===active?.key&&(selectedCue?.plate||selectedCue?.whole))?selectedCue.id:'top'))+'<\/script>')
 let a=document.createElement('a'),url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}))
-a.href=url;a.download=(pages[k]?.title||'从解构到创造')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);dlg.close()
+a.href=url;a.download=book.title+(pages[k]?'·'+pages[k].title:'')+'.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);dlg.close()
 }
 
 ;
@@ -5004,9 +5004,6 @@ nav.addEventListener('pointerenter',()=>revealBar(true))
 ;
 // The front of this volume has an address of its own. A chapter link opens the text directly.
 let stopTurn=()=>{},shownFront=false
-const catalog=[
- {title:'从解构到创造',topic:'思维',ask:'为什么看得出，却做不出？',description:'我和 AI 从一条看不见的播放曲线谈起。把想法一次次做成作品的过程，也在改变我判断好坏的方式。'}
-]
 const imprintIcon='<svg width="40" height="34" viewBox="0 0 50 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M24 33Q14 27 3 30V8q12-1 21 6ZM26 33q10-6 21-3V8q-12-1-21 6Z"/><path d="M24 33Q16 25 9 24L8 4q11 4 16 12m2 17q8-8 15-9l1-20q-11 4-16 12" fill="var(--stock)"/><path d="M25 33 15 18V1q9 8 10 17Q26 9 35 1v17Z" fill="currentColor" stroke="none"/></svg>'
 // Ignore stale filters and preview IDs saved by the previous eight-cover layout.
 const visitKey='private-library-shelf-1'
@@ -5022,9 +5019,6 @@ function readingShelf(){
  const finished=!!prefs.finishedVolume&&last.key==='c30'
  return {d:last,finished,label:last.seq+'　'+caption,dest:finished?'read/intro/top':where(last.key)+'/saved'}
 }
-
-
-;
 function showFront(closing){
  if(closing)window.pausePlates?.()
  active=null
@@ -5034,7 +5028,7 @@ function showFront(closing){
  scheme()
  document.title='私人图书馆'
  $('#front')?.remove()
- const x=catalog[0],last=readingShelf()
+ const x=book,last=readingShelf()
  const dest=last?.dest||'read/intro/top'
  const actionLabel=last?.finished?'重新阅读':last?'继续阅读':'翻开《'+x.title+'》'
  const lastLine=last?`<div class="lib-footprint">${anchor(last.dest,last.finished?'已读完':'上次读到　'+plain(last.label),'lib-last')}${last.finished?'':anchor('read/intro/top','从头读','lib-start')}</div>`:''
@@ -5049,7 +5043,7 @@ function showFront(closing){
    </div>
    <div class="cab-index lib-enter">
     <h2>${x.ask}</h2>
-    <p>${x.description.replace('。','。<br>').replace('，','，<br class="narrow-line">')}</p>
+    <p>${plain(x.description).replace('，','，<br class="narrow-line">')}</p>
     ${anchor(dest,actionLabel+icon('next',17),'cab-read')}
     ${lastLine}
    </div>
@@ -5441,7 +5435,7 @@ window.lateNotes = [
   {
     key: 'c28', kind: 'bridge', match: '我刚刚完整地看了你在「书房设计讨论」里的讨论',
     title: '读者手里的这本书',
-    text: '「书房设计讨论」指作者和 AI 讨论怎样把对话做成网页书的那次交流。下文用「旧版书房」指代当时的网站。'
+    text: '「书房设计讨论」指作者和 AI 讨论怎样把对话做成网页书的那次交流。下文用「旧版书房」指代当时的网站。《从解构到创造》是本书当时的暂定名。'
   },
   {
     key: 'c29', kind: 'example', match: '你在哪里产生了疑惑，又在哪里完成了自己的推导',
@@ -6183,7 +6177,7 @@ function setup(){
  const more='<svg width="23" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
  nav.innerHTML=`<div class="topline">
  ${anchor('home',icon('prev',18)+'<span>首页</span>','back-front','返回首页')}
- <span class="volume-label">从解构到创造</span>
+ <span class="volume-label">${plain(book.title)}</span>
  <div class="where-box">${action('list',icon('list',17)+'<span>目录</span>','全书目录','mini-list')}<button type="button" class="small-chapter" data-act="sections" aria-label="段落目录"></button></div>
  <div class="tools">${action('list',icon('list',17)+'<span>全书目录</span>','全书目录','txt table-toggle')}${action('notes',marginal,'私人页记','tool note-icon')}${action('type','Aa','阅读排版','tool fonticon')}${action('more',more,'更多阅读工具')}</div></div>`
  main.innerHTML=`<aside class="stage-nav" aria-label="阅读目录"><div class="stage-heading">${action('list','目录','全书目录','rail-heading')}${action('pin',pinIcon,'收起侧栏','dismiss-rail')}</div><nav class="stages" aria-label="章节目录"></nav>${plateJumpAll()}</aside>
@@ -6275,7 +6269,7 @@ function layoutSide(){
 }
 function updateTitle(d){
  active=d
- document.title=chapterTitle(d)+' · 从解构到创造'
+ document.title=chapterTitle(d)+' · '+d.book.title
  guideHeader(d)
  updateNoteButton()
  all('article.is-current',main).forEach(a=>a.classList.remove('is-current'))
