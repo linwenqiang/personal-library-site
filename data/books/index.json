@@ -1,0 +1,11 @@
+[
+  {
+    "key": "ai-sys-infra",
+    "title": "AI 时代的系统底层",
+    "topic": "系统底层",
+    "category": "AI 与系统",
+    "ask": "当 AI 开始写代码，计算机底层正在发生什么变化？",
+    "description": "从 Rust 与 Rattle 的数学级安全，到 AI 原生无头软件与语义网络，系统梳理 AI 时代的底层重构。",
+    "file": "data/books/ai-sys-infra.json"
+  }
+]
