@@ -1,0 +1,53 @@
+{
+  "id": "when-code-is-written-for-ai",
+  "title": "当代码写给 AI 看：从一门新语言看计算机底座的重构",
+  "date": "2026-12-20",
+  "topic": "前沿思辨",
+  "tags": ["Rattle", "Rust", "AI原生底层", "网络IO"],
+  "summary": "AI 写代码越来越快，我们却越来越不敢交付核心系统。从语言、软件形态到网络通信，一场绕开旧假设的底层重构正在发生。",
+  "lead": "今天让 AI 写一百行界面脚本，你大概率看一眼就能放心上线；可如果让它去写引擎核心、金融清算或系统内核，几乎没有人敢直接签字。AI 写代码明明越来越快，我们为什么反而越来越不敢交付核心系统？",
+  "body": [
+    {
+      "heading": "一、一个看似矛盾的信号：为什么大家开始为 AI 另造一门语言？",
+      "blocks": [
+        "最近科技圈里，一条“用 Rattle 重写建模引擎，提速 28 倍”的消息刷了屏。先挤掉水分：任何底层语言最终都跑在同一块芯片上，不可能凭空比高度优化的 C++ 快二十八倍。几十倍的差距，多半来自用原生系统语言重写了偏慢的脚本代码，并顺手打开了多核并行。",
+        "但这条消息真正值得停下来思考的，并不是跑分倍数，而是这门语言诞生的**理由**。Anthropic 开源 Rattle 时说得很直白：它不是为了讨好人类程序员的手感，而是专门为 **AI 编程时代**设计的系统语言。",
+        "这件事本身就很反常。过去五十年里，从 C 到 Python 再到 Rust，每一门新语言都在优化同一件事：**怎么让有限的人类大脑写得更舒服、少犯错**。如今，第一次有团队决定调转枪头，假设“写代码的主力不再是人”，去重新设计底层工具。"
+      ]
+    },
+    {
+      "heading": "二、AI 究竟改变了什么，为什么非改不可？",
+      "blocks": [
+        "把时间拨回十年前，软件工程里有一组默认成立的隐含前提：写代码很慢、人会疲惫但能靠直觉避坑、审查代码靠同行逐行阅读、编译等一分钟还能喝口水。整套编程语言和工具链，都是围绕这几个前提长出来的。",
+        "AI 的出现，把这组前提全部掀翻了。**AI 写代码的速度暴涨了百倍，但“验证这段代码绝对没有暗雷”的速度几乎没动。** 于是工程界撞上了一堵新的墙：AI 十秒钟写出五百行看似优雅的底层代码，人类却要花两小时提心吊胆地逐行排查边界条件和内存漏洞。",
+        "对比四种语言面对“速度与安全”的取舍，就能看清这条演进线究竟在解决什么问题。",
+        "| 维度 | Python | C / C++ | Rust | Rattle |\n| :--- | :--- | :--- | :--- | :--- |\n| **运行速度** | 慢（边读边解释） | 极限原生速度 | 极限原生速度 | 极限原生速度 |\n| **防错方式** | 后台定期扫垃圾 | 靠程序员自觉 | 运行前检查内存归属 | 运行前做数学证明 |\n| **修改反馈速度** | 无需编译 | 生态庞大但易崩溃 | 大项目编译偏慢 | 0.1 秒级增量验证 |\n| **到底写给谁看** | 写给想快点验证想法的人 | 写给极致掌控硬件的人 | 写给不容内存出事的团队 | **写给擅长高频试错的 AI** |",
+        "Rust 已经非常了不起——靠编译期的所有权与借用检查，它在不牺牲速度的前提下消灭了底层软件约七成的高危内存漏洞。但 Rust 的门卫只管“不撞车”，不管“算法公式本身有没有算反”，而且大项目编译太慢，拖垮了 AI 赖以进化的高频试错节奏。",
+        "Rattle 选择把防错再往前推一整步：在代码上方写下数学契约，用内置定理证明器在 **0.1 秒内**验证所有极端情况都不可能出错。人类嫌手写证明太枯燥，AI 却没有情绪、最擅长死磕反馈；更关键的是，**人类终于可以从“逐行审代码”退出来，只审最上层十几行清晰的规范**。",
+        {
+          "illustration": "<figure class=\"guide-fig seen\" style=\"margin:24px 0;text-align:center;\"><svg viewBox=\"0 0 720 230\" width=\"100%\" style=\"max-width:720px;height:auto;border-radius:10px;background:#f6f3eb;border:1px solid #deded7;\" xmlns=\"http://www.w3.org/2000/svg\"><text x=\"360\" y=\"30\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#263a32\">从“人肉审查”到“数学契约闭环”</text><text x=\"40\" y=\"64\" font-size=\"12\" font-weight=\"600\" fill=\"#a34b32\">旧协作模式（瓶颈在人）</text><rect x=\"40\" y=\"76\" width=\"150\" height=\"46\" rx=\"8\" fill=\"#fff\" stroke=\"#a34b32\" stroke-width=\"1.5\"/><text x=\"115\" y=\"104\" text-anchor=\"middle\" font-size=\"13\" fill=\"#262722\">AI 10 秒生成代码</text><path d=\"M192 99 L232 99\" stroke=\"#a34b32\" stroke-width=\"1.8\"/><polygon points=\"232,94 242,99 232,104\" fill=\"#a34b32\"/><rect x=\"244\" y=\"76\" width=\"190\" height=\"46\" rx=\"8\" fill=\"#f5e9e6\" stroke=\"#a34b32\" stroke-width=\"1.5\"/><text x=\"339\" y=\"96\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#262722\">人类逐行查暗雷</text><text x=\"339\" y=\"113\" text-anchor=\"middle\" font-size=\"11\" fill=\"#a34b32\">耗时 2 小时 · 仍可能漏测</text><path d=\"M436 99 L476 99\" stroke=\"#a34b32\" stroke-width=\"1.8\"/><polygon points=\"476,94 486,99 476,104\" fill=\"#a34b32\"/><rect x=\"488\" y=\"76\" width=\"192\" height=\"46\" rx=\"8\" fill=\"#fff\" stroke=\"#deded7\" stroke-width=\"1.5\"/><text x=\"584\" y=\"104\" text-anchor=\"middle\" font-size=\"13\" fill=\"#66665f\">提心吊胆上线</text><text x=\"40\" y=\"154\" font-size=\"12\" font-weight=\"600\" fill=\"#335849\">新协作模式（Rattle 范式）</text><rect x=\"40\" y=\"166\" width=\"150\" height=\"46\" rx=\"8\" fill=\"#fff\" stroke=\"#ae9157\" stroke-width=\"1.5\"/><text x=\"115\" y=\"186\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#262722\">人类定上层契约</text><text x=\"115\" y=\"203\" text-anchor=\"middle\" font-size=\"11\" fill=\"#66665f\">仅审十几行目标边界</text><path d=\"M192 189 L232 189\" stroke=\"#335849\" stroke-width=\"1.8\"/><polygon points=\"232,184 242,189 232,194\" fill=\"#335849\"/><rect x=\"244\" y=\"166\" width=\"190\" height=\"46\" rx=\"8\" fill=\"#e8efe9\" stroke=\"#335849\" stroke-width=\"1.5\"/><text x=\"339\" y=\"186\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#263a32\">AI ↔ 证明器死磕</text><text x=\"339\" y=\"203\" text-anchor=\"middle\" font-size=\"11\" fill=\"#335849\">0.1 秒反馈 · 堵死边界</text><path d=\"M436 189 L476 189\" stroke=\"#335849\" stroke-width=\"1.8\"/><polygon points=\"476,184 486,189 476,194\" fill=\"#335849\"/><rect x=\"488\" y=\"166\" width=\"192\" height=\"46\" rx=\"8\" fill=\"#335849\"/><text x=\"584\" y=\"194\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#f6f3eb\">拆掉检查 · 全速交付</text></svg><figcaption style=\"margin-top:8px;font-size:12px;color:#66665f;\">图 1 · 当验证速度跟上生成速度，人的注意力才真正从“查错”解放回“定义目标”</figcaption></figure>"
+        }
+      ]
+    },
+    {
+      "heading": "三、连锁影响：语言、软件与网络为什么同时在松动？",
+      "blocks": [
+        "如果我们把视角再拉高一层，就会发现 Rattle 根本不是一个孤立的新闻。计算机底层的三个主要楼层——**语言层、软件层、网络层**——正在因为同一股力量同时发生重构。",
+        "在软件层，今天的虚幻 5、Photoshop、Excel 都在忙着接入 MCP 这类接口。但这本质上是让思维极快的 AI **戴着厚手套去按人类的按钮**。一旦跳过“必须给肉眼看界面”的束缚，去掉外壳、纯由代码与数据驱动的“无头引擎”就会自然长出来。",
+        "在网络层也是同样的逻辑。老互联网协议像一套死板的邮政系统：无论寄的是救命药还是广告传单，都拆成固定大小的包裹排队发；数据进到电脑后，还要经过操作系统层层拆箱、登记、拷贝。如今前沿研究正在三条线上松绑——只传核心意图的**语义通信**、用预测模型替代固定规则的**AI 拥塞控制**，以及绕开操作系统直达显存的**内核旁路**。",
+        {
+          "illustration": "<figure class=\"guide-fig seen\" style=\"margin:24px 0;text-align:center;\"><svg viewBox=\"0 0 720 260\" width=\"100%\" style=\"max-width:720px;height:auto;border-radius:10px;background:#f6f3eb;border:1px solid #deded7;\" xmlns=\"http://www.w3.org/2000/svg\"><text x=\"360\" y=\"30\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"600\" fill=\"#263a32\">同一股力量的三层投影：旧世界底座 vs AI 原生底座</text><rect x=\"36\" y=\"52\" width=\"308\" height=\"186\" rx=\"10\" fill=\"#fff\" stroke=\"#deded7\" stroke-width=\"1.5\"/><text x=\"190\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#66665f\">过去 50 年（为人设计）</text><rect x=\"58\" y=\"94\" width=\"264\" height=\"36\" rx=\"6\" fill=\"#f2f1ee\"/><text x=\"190\" y=\"117\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#262722\">语言：人写舒服 · 人肉查错</text><rect x=\"58\" y=\"140\" width=\"264\" height=\"36\" rx=\"6\" fill=\"#f2f1ee\"/><text x=\"190\" y=\"163\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#262722\">软件：按钮与画面 · 戴手套接外挂</text><rect x=\"58\" y=\"186\" width=\"264\" height=\"36\" rx=\"6\" fill=\"#f2f1ee\"/><text x=\"190\" y=\"209\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#262722\">网络：全量包裹 · 操作系统层层拷贝</text><path d=\"M348 145 L372 145\" stroke=\"#ae9157\" stroke-width=\"2.2\"/><polygon points=\"368,139 378,145 368,151\" fill=\"#ae9157\"/><rect x=\"378\" y=\"52\" width=\"308\" height=\"186\" rx=\"10\" fill=\"#fff\" stroke=\"#335849\" stroke-width=\"1.5\"/><text x=\"532\" y=\"78\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"600\" fill=\"#335849\">正在长出（为 AI 协作而生）</text><rect x=\"400\" y=\"94\" width=\"264\" height=\"36\" rx=\"6\" fill=\"#e8efe9\"/><text x=\"532\" y=\"117\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#263a32\">语言：数学契约 · 0.1 秒自动验算</text><rect x=\"400\" y=\"140\" width=\"264\" height=\"36\" rx=\"6\" fill=\"#e8efe9\"/><text x=\"532\" y=\"163\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#263a32\">软件：无头引擎 · 数据与指令直驱</text><rect x=\"400\" y=\"186\" width=\"264\" height=\"36\" rx=\"6\" fill=\"#e8efe9\"/><text x=\"532\" y=\"209\" text-anchor=\"middle\" font-size=\"12.5\" fill=\"#263a32\">网络：语义压缩 · 内核旁路直达显存</text></svg><figcaption style=\"margin-top:8px;font-size:12px;color:#66665f;\">图 2 · 语言、软件与网络不是三件孤立的技术新闻，而是在同时卸掉“迎合人类生理限制”的历史包袱</figcaption></figure>"
+        },
+        "把这三层摆在一起，一个冷静的判断就浮出来了：微软对 Windows 只能小心翼翼地做“换心手术”（局部引入 Rust），因为银行、医院和工厂的古董软件动不得；但**没有任何历史包袱的个人用户，反而在 AI 替人直接办完事的那一天，最先迎来真正全新的底层体验**。"
+      ]
+    },
+    {
+      "heading": "四、这对我一个普通创作者，到底意味着什么？",
+      "blocks": [
+        "必须诚实地说：今天的 Rattle 生态几乎为零、平台挑剔，而且数学证明只能保证“程序严格按你写的公式去算”，保证不了“你一开始的需求没写错”。普通开发者完全没必要明天就冲去学它。",
+        "但它提前揭开了一个影响每个人的趋势：**纯执行层面的门槛会持续塌陷，而“定义规范与承担判断”的价值会急剧上涨。** 以前我们把大量精力花在学习语法、查错和点鼠标操作软件上；未来这些都会慢慢沉到水下，变成 AI 和自动化工具的后台流水线。",
+        "真正会留在你手里的，是两件机器无法替代的事：一是**说清“我要什么、绝不允许发生什么”的边界感**；二是**面对作品时“这东西到底好不好、值不值得留下”的品味与取舍**。看懂了底层正在换代，就不用再在即将退潮的手艺里焦虑，而是可以把精力提前挪到那两件更耐时间的事上。"
+      ]
+    }
+  ]
+}

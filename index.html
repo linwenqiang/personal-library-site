@@ -2593,6 +2593,31 @@ article.inquiry #ridge-rescue button[aria-pressed=true]{color:var(--paper);backg
 #front.paired.multi .shelf-deck,#front.paired.multi .pair-copy{grid-template-columns:repeat(var(--shelf-cols,3),minmax(0,1fr))}
 #front.paired.multi .cab-place{width:min(24vw,26svh,228px)}
 .cover.v2 .plate-name{left:8%;right:4%;top:18%;font-size:9.8cqw;line-height:1.42;letter-spacing:.04em;white-space:normal;text-wrap:balance}
+.insights-shelf{width:min(100%,760px);margin:clamp(92px,14svh,150px) auto 0;padding:clamp(32px,5svh,48px) 20px clamp(48px,7svh,76px);border-top:1px solid var(--line);text-align:left}
+.insights-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:22px}
+.insights-head h2{margin:0;font:600 18px/1.4 var(--serif);color:var(--text);letter-spacing:.04em}
+.insights-head span{font:400 12px/1.4 var(--sans);color:var(--muted);letter-spacing:.04em}
+.insights-list{display:flex;flex-direction:column;gap:0}
+.insight-row{display:grid;grid-template-columns:1fr auto;gap:6px 18px;padding:18px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);border-radius:6px;transition:background .18s ease}
+.insight-row:hover{background:color-mix(in srgb,var(--text) 4%,transparent)}
+.insight-row h3{margin:0;font:600 clamp(16px,2.2vw,18px)/1.5 var(--serif);color:var(--text);grid-column:1}
+.insight-row p{margin:0;font:400 14px/1.65 var(--sans);color:var(--muted);grid-column:1;max-width:44em}
+.insight-row .insight-meta{grid-column:2;grid-row:1 / span 2;align-self:center;text-align:right;font:400 12px/1.6 var(--sans);color:var(--muted);white-space:nowrap}
+.insight-row .insight-meta b{display:block;font-weight:500;color:var(--accent,#a34b32)}
+@media(max-width:600px){.insight-row{grid-template-columns:1fr}.insight-row .insight-meta{grid-column:1;grid-row:auto;text-align:left;margin-top:4px}.insight-row .insight-meta b{display:inline;margin-right:10px}}
+body.insight-mode .stage-nav,body.insight-mode .where-box,body.insight-mode .table-toggle,body.insight-mode .note-icon,body.insight-mode .export-btn,body.insight-mode .next-leaf{display:none!important}
+body.insight-mode main{display:block!important;padding-left:0!important;padding-right:0!important}
+body.insight-mode .volume-flow{max-width:760px!important;margin:0 auto!important;padding-inline:clamp(18px,4vw,32px)!important}
+body.insight-mode .volume-flow .transcript:not(:has([data-unit]:not(.at-rest))){display:block!important}
+body.insight-mode .volume-label{display:inline-block!important}
+.insight-article .guide-fig svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.insight-related{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.insight-related-title{font:600 13px/1.4 var(--sans);color:var(--muted);letter-spacing:.06em}
+.insight-related-list{display:flex;flex-direction:column;gap:8px}
+.insight-related-list a{color:var(--text);text-decoration:none;font:500 15px/1.5 var(--serif)}
+.insight-related-list a:hover{color:var(--accent,#a34b32)}
+.insight-back{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font:500 14px/1.4 var(--sans);color:var(--muted);text-decoration:none}
+.insight-back:hover{color:var(--text)}
 @media(max-width:760px){#front.paired.multi .shelf-deck,#front.paired.multi .pair-copy{grid-template-columns:repeat(2,minmax(0,1fr))}}
 article .outtake{padding:0!important;margin:0!important;height:0!important;line-height:0!important;min-height:0!important;border:0!important;visibility:hidden!important;overflow:hidden!important}
 article .outtake::after,article .outtake::before{display:none!important}
@@ -6381,12 +6406,14 @@ function showPair(closing){
     ${footprint}
    </section>`)
  })
+ const insightsHtml=insightsList.length?`<section class="insights-shelf" aria-label="前沿思辨与灵感录"><div class="insights-head"><h2>前沿思辨 · 灵感录</h2><span>AI 动态与思考随笔</span></div><div class="insights-list">${insightsList.map(it=>`<a class="insight-row" href="#insight/${plain(it.id)}"><h3>${plain(it.title)}</h3><p>${plain(it.summary||"")}</p><span class="insight-meta"><b>${plain(it.topic||"思辨")}</b>${plain(it.date||"")}</span></a>`).join("")}</div></section>`:""
  main.insertAdjacentHTML('afterbegin',`<section id="front" class="paired ${entries.length===1?"alone":entries.length>2?"multi":""}" style="--shelf-cols:${Math.min(entries.length,3)}" aria-label="私人图书馆">
   <button type="button" class="lib-mark" data-wall="opening" aria-label="重播全站开场" title="重播全站开场">${imprintIcon}</button>
   <div class="lib-span">
    <div class="shelf-deck">${jackets.join('')}</div>
    <div class="pair-copy">${captions.join('')}</div>
   </div>
+  ${insightsHtml}
  </section>`)
  $('.lib-mark').addEventListener('click',libraryOpening)
  window.scrollTo({top:0,behavior:'instant'})
@@ -7057,10 +7084,40 @@ function jumpTop(){
  stopGlide()
  if(active)go(active,'top',false)
 }
+let insightsList=[];const insightCache=new Map()
+async function openInsight(id){
+ const meta=insightsList.find(x=>x.id===id)||insightsList[0]
+ if(!meta){showFront(false);return}
+ active=null;clearTimeout(settleAt)
+ $('#front')?.remove()
+ document.body.classList.remove('on-title','rail-open')
+ document.body.classList.add('reading','solo','insight-mode')
+ if(!document.querySelector('.topline')){
+  const more='<svg width="23" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>'
+  nav.innerHTML=`<div class="topline">${anchor('home',icon('prev',18)+'<span>首页</span>','back-front','返回首页')}<span class="volume-label">前沿思辨</span><div class="where-box"></div><div class="tools">${action('type','Aa','阅读排版','tool fonticon')}</div></div>`
+ }
+ $('.volume-label',nav).textContent='前沿思辨'
+ scheme()
+ let data=insightCache.get(meta.id)
+ if(!data){
+  const res=await fetch('./'+meta.file)
+  if(!res.ok){main.innerHTML='<div class="volume-flow"><p style="padding:80px 0;color:var(--muted)">文章加载失败。</p></div>';return}
+  data=await res.json()
+  insightCache.set(meta.id,data)
+ }
+ const bodyHtml=(data.body||[]).map((g,n)=>'<h2 id="in-s'+n+'">'+plain(g.heading)+'</h2>'+(g.blocks||[]).map(x=>typeof x==='string'?markup(x):x.illustration).join('')).join('')
+ const others=insightsList.filter(x=>x.id!==meta.id)
+ const relHtml='<div class="insight-related">'+(others.length?'<div class="insight-related-title">延伸思辨</div><div class="insight-related-list">'+others.map(o=>anchor('insight/'+o.id,plain(o.title)+'　'+plain(o.date),'',o.title)).join('')+'</div>':'')+anchor('home',icon('prev',15)+'<span>返回私人图书馆</span>','insight-back','返回私人图书馆')+'</div>'
+ main.innerHTML='<div class="volume-flow"><article class="inquiry insight-article"><div class="article-head d-head"><div><div class="kicker"><span class="part-label">'+plain(data.topic||'前沿思辨')+'</span><i></i><span class="chapter-label">'+plain(data.date||'')+'</span></div><h1>'+plain(data.title)+'</h1></div></div><div class="prose d-copy"><section class="transcript"><div class="voice">'+markup(data.lead||'')+bodyHtml+relHtml+'</div></section></div></article></div>'
+ document.title=data.title+' · 前沿思辨'
+ window.scrollTo({top:0,behavior:'instant'})
+}
 function route(){
  galleryCancel()
  stopGlide()
  let [area,k,loc]=(location.hash.slice(1)||startPage).split('/')
+ if(area==='insight'){if(dlg.open)dlg.close();window.paperIntro(false);stopTurn();openInsight(k);return}
+ document.body.classList.remove('insight-mode')
  if(area.startsWith('b-')){const eb=extraByKey.get(area.slice(2));if(eb){area='read';k='eb-'+eb.key+'-'+k;if(!safePage(k))k=eb.ids[0];if(/^s\d+$/.test(loc||''))loc=k+'-'+loc}else area='home'}
  else if(area==='design'&&companion){area='read';k=dsKey(k);if(!safePage(k))k='ds-intro';if(/^s\d+$/.test(loc||''))loc=k+'-'+loc}
  else if(area==='read'&&hasMind)k=readAliases[k]||k
@@ -7153,6 +7210,10 @@ window.addEventListener('pagehide',()=>remember())
 document.addEventListener('visibilitychange',()=>{if(document.hidden)remember()})
 document.addEventListener('toggle',e=>{if(active&&e.target.matches('article details')){clearTimeout(settleAt);settleAt=setTimeout(()=>remember(),200)}},true)
 ;(async()=>{
+ try{
+  const ri=await fetch('./data/insights/index.json')
+  if(ri.ok){const arr=await ri.json();if(Array.isArray(arr))insightsList=arr}
+ }catch{}
  try{
   const r=await fetch('./data/books/index.json')
   if(r.ok){

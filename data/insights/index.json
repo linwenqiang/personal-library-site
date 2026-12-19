@@ -1,0 +1,11 @@
+[
+  {
+    "id": "when-code-is-written-for-ai",
+    "title": "当代码写给 AI 看：从一门新语言看计算机底座的重构",
+    "date": "2026-12-20",
+    "topic": "前沿思辨",
+    "tags": ["Rattle", "Rust", "AI原生底层", "网络IO"],
+    "summary": "AI 写代码越来越快，我们却越来越不敢交付核心系统。从语言、软件形态到网络通信，一场绕开旧假设的底层重构正在发生。",
+    "file": "data/insights/when-code-is-written-for-ai.json"
+  }
+]
