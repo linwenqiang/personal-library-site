@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "key": "abstract-to-concrete-new",
+    "title": "从抽象到具象·新版",
+    "topic": "思维",
+    "category": "思维与认知",
+    "ask": "为什么看得出好，却做不出来？",
+    "description": "当 AI 拥有了近乎无限的执行力，真正决定作品上限的，是人从模糊直觉通向完整作品的那条思维阶梯。",
+    "file": "data/books/abstract-to-concrete-new.json"
+  }
+]
