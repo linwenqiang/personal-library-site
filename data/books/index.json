@@ -7,5 +7,14 @@
     "ask": "为什么看得出好，却做不出来？",
     "description": "当 AI 拥有了近乎无限的执行力，真正决定作品上限的，是人从模糊直觉通向完整作品的那条思维阶梯。",
     "file": "data/books/abstract-to-concrete-new.json"
+  },
+  {
+    "key": "model-reasoning-effort",
+    "title": "模型推理强度选择",
+    "topic": "人工智能",
+    "category": "技术与实践",
+    "ask": "同一个模型，什么时候值得从 Medium 升到 High？",
+    "description": "一批照片导出到第一千张时卡住了。缺线索、推不清先后顺序、挑不出正确修复，三种难处看起来很像，值得花计算的地方却完全不同。",
+    "file": "data/books/model-reasoning-effort.json"
   }
 ]
